@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "hitthrough",
+  "version": "${version}",
+  "name": "Hit Through Blocks",
+  "description": "Schlage Mobs und Spieler direkt durch Bloecke hindurch (z.B. mit der Mace durch Obsidian).",
+  "authors": ["Du"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["de.hitthrough.HitThroughClient"]
+  },
+  "mixins": [
+    { "config": "hitthrough.mixins.json", "environment": "client" }
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
