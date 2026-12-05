@@ -37,6 +37,8 @@ public class HitThroughClient implements ClientModInitializer {
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            HitboxRenderer.tick(client);
+
             while (toggleKey.wasPressed()) {
                 HitThroughConfig cfg = HitThroughConfig.get();
                 cfg.enabled = !cfg.enabled;

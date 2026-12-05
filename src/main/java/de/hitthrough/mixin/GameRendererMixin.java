@@ -21,10 +21,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Vanilla zielt auf den ersten Treffer entlang des Blickstrahls. Ist das ein Block,
  * wird ein Gegner dahinter ignoriert. Hier wird nach dem Vanilla-Zielen nochmal
- * OHNE Bloecke nach einem Lebewesen in Reichweite gesucht und als Ziel gesetzt.
+ * OHNE Bloecke nach einem Lebewesen gesucht (mit der Reichweite aus dem Menue)
+ * und als Ziel gesetzt.
  *
- * Der (Vanilla-)Server prueft bei Angriffen nur die Distanz, nicht die Sichtlinie,
- * daher reicht diese reine Client-Aenderung.
+ * Der (Vanilla-)Server prueft bei Angriffen nur die Distanz (Reichweite + 1.0),
+ * nicht die Sichtlinie, daher reicht diese reine Client-Aenderung.
  */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
@@ -46,7 +47,7 @@ public abstract class GameRendererMixin {
         HitResult current = client.crosshairTarget;
         if (current == null || current.getType() != HitResult.Type.BLOCK) return;
 
-        double range = player.getEntityInteractionRange();
+        double range = HitThroughConfig.effectiveReach(player);
         Vec3d start = camera.getCameraPosVec(tickProgress);
         Vec3d look = camera.getRotationVec(tickProgress);
         Vec3d end = start.add(look.multiply(range));
@@ -57,10 +58,15 @@ public abstract class GameRendererMixin {
                 e -> e instanceof LivingEntity && !e.isSpectator() && e.canHit() && cfg.allows(e),
                 range * range
         );
+        if (hit == null) return;
 
-        if (hit != null) {
-            client.crosshairTarget = hit;
-            client.targetedEntity = hit.getEntity();
-        }
+        // Gegner liegt VOR dem Block (nur ausserhalb der Vanilla-Reichweite)? Dann nichts aendern,
+        // sonst wuerde die Mod Reichweite ohne Block dazwischen geben.
+        double blockDistSq = current.getPos().squaredDistanceTo(start);
+        double entityDistSq = hit.getPos().squaredDistanceTo(start);
+        if (entityDistSq < blockDistSq) return;
+
+        client.crosshairTarget = hit;
+        client.targetedEntity = hit.getEntity();
     }
 }

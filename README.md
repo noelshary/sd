@@ -11,10 +11,17 @@ z. B. mit der Mace durch einen Obsidian-Block. Funktioniert mit jeder Waffe/Hand
 ## Menü
 - **Durch Blöcke schlagen:** AN/AUS
 - **Ziele:** Alle Lebewesen / Nur Spieler / Nur Mobs
+- **Reichweite:** 3.0 (Vanilla) / 3.5 / 3.9 Blöcke (Maximum). Gemessen von deinen Augen bis zur Hitbox
+  des Gegners. Mit 3.9 schlägst du auch durch 2 Blöcke dicke Wände, wenn du nah an der Wand stehst.
+- **Hitbox anzeigen:** zeichnet die Hitboxen aller Ziele in Reichweite, auch durch Wände.
+  Grün = in Reichweite, Rot = dein aktuelles Ziel.
 - **Nur mit Waffe in der Hand:** AN/AUS (Schwert, Axt, Mace, Dreizack) – praktisch, damit du mit Spitzhacke & Co.
   weiter normal Blöcke abbauen kannst.
 
 Die Einstellungen werden in `config/hitthrough.json` gespeichert.
+
+**Warum maximal 3.9?** Der Server akzeptiert Angriffe nur bis (Reichweite + 1.0) Blöcke Abstand zur Hitbox
+(Vanilla: 3.0 + 1.0). Mehr Reichweite ginge nur mit einer Server-seitigen Änderung.
 
 ## Wie es funktioniert
 `GameRendererMixin` hängt sich hinter `GameRenderer.updateCrosshairTarget`. Zeigt das Fadenkreuz auf
